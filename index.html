@@ -25,24 +25,27 @@
   </header>
 
   <div class="who" role="radiogroup" aria-label="Who is coloring?">
-    <button class="who-btn" id="who-big" role="radio" data-kid="big" data-say="Big Kid">
+    <button class="who-btn" id="who-big" role="radio" data-kid="big">
       <span class="who-pic" aria-hidden="true">🧑‍🎨</span>
       <span class="who-name">Big Kid</span>
     </button>
-    <button class="who-btn" id="who-little" role="radio" data-kid="little" data-say="Little Kid">
+    <button class="who-btn" id="who-little" role="radio" data-kid="little">
       <span class="who-pic" aria-hidden="true">🐣</span>
       <span class="who-name">Little Kid</span>
     </button>
   </div>
 
   <div class="home-actions">
-    <label class="big-btn btn-camera" for="file-camera" data-say="Take a photo">
+    <label class="big-btn btn-camera" for="file-camera">
       <span class="ico" aria-hidden="true">📷</span><span class="lbl">Take a photo</span>
     </label>
-    <label class="big-btn btn-pick" for="file-pick" data-say="Choose a photo">
+    <label class="big-btn btn-pick" for="file-pick">
       <span class="ico" aria-hidden="true">🖼️</span><span class="lbl">Choose a photo</span>
     </label>
-    <button class="big-btn btn-resume" id="resume" hidden data-say="Keep coloring">
+    <button class="big-btn btn-blank" id="blank-page" title="Blank page">
+      <span class="ico" aria-hidden="true"><svg viewBox="0 0 32 40" width="0.8em" height="1em" style="vertical-align:-0.15em"><path d="M3 1.5h18l8 8V38.5H3z" fill="#fff" stroke="#3a3350" stroke-width="2.2" stroke-linejoin="round"/><path d="M21 1.5v8h8" fill="#e9e4f5" stroke="#3a3350" stroke-width="2.2" stroke-linejoin="round"/></svg></span><span class="lbl">Blank page</span>
+    </button>
+    <button class="big-btn btn-resume" id="resume" hidden>
       <img class="resume-thumb" id="resume-thumb" alt="">
       <span class="ico" aria-hidden="true">✏️</span><span class="lbl">Keep coloring my last picture</span>
     </button>
@@ -64,6 +67,7 @@
       <div class="preview" id="preview">
         <canvas id="preview-photo" class="pv-photo"></canvas>
         <canvas id="preview-lines" class="pv-lines"></canvas>
+        <canvas id="preview-trace" class="pv-trace" aria-label="Draw your lines here"></canvas>
       </div>
       <div class="drawing-overlay" id="preview-busy" hidden>
         <div class="spinner-crayon" aria-hidden="true">🖍️</div>
@@ -72,7 +76,20 @@
     </div>
 
     <div class="make-controls">
-      <div class="ctl">
+      <div class="seg linemode-seg" id="linemode-seg" role="radiogroup" aria-label="How to make the lines">
+        <button data-linemode="auto" role="radio"><span class="ico">✨</span>Auto</button>
+        <button data-linemode="trace" role="radio"><span class="ico">✏️</span>Trace it myself</button>
+      </div>
+      <div class="ctl trace-ctl" id="trace-ctl">
+        <p class="trace-hint">Draw over the edges you want. Close each shape — lines that don't close a shape disappear.</p>
+        <div class="trace-tools">
+          <button class="chip" id="trace-undo"><span class="ico">↩️</span>Undo</button>
+          <button class="chip" id="trace-clear"><span class="ico">🗑️</span>Clear</button>
+          <button class="chip toggle" id="trace-fade" aria-pressed="false"><span class="ico">🌫️</span>Fade photo</button>
+          <button class="chip toggle" id="trace-see" aria-pressed="false"><span class="ico">👀</span>See my page</button>
+        </div>
+      </div>
+      <div class="ctl" id="detail-ctl">
         <div class="ctl-head"><span>Detail</span><output id="detail-out">Medium</output></div>
         <div class="slider-row">
           <span class="slider-end">Simple</span>
@@ -99,12 +116,12 @@
 <!-- ============ COLOR ============ -->
 <section id="color" class="screen" aria-label="Color">
   <div class="topbar color-top">
-    <button class="tb" id="c-home" title="Home" data-say="Home"><span class="ico">🏠</span><span class="lbl">Home</span></button>
-    <button class="tb" id="c-undo" title="Undo" data-say="Undo"><span class="ico">↩️</span><span class="lbl">Undo</span></button>
+    <button class="tb" id="c-home" title="Home"><span class="ico">🏠</span><span class="lbl">Home</span></button>
+    <button class="tb" id="c-undo" title="Undo"><span class="ico">↩️</span><span class="lbl">Undo</span></button>
     <button class="tb big-only" id="c-redo" title="Redo"><span class="ico">↪️</span><span class="lbl">Redo</span></button>
     <button class="tb big-only" id="c-fit" title="Fit to screen"><span class="ico">🔍</span><span class="lbl">Fit</span></button>
-    <button class="tb hold" id="c-clear" title="Clear" data-say="Hold to clear"><span class="hold-ring" aria-hidden="true"></span><span class="ico">🗑️</span><span class="lbl">Clear</span></button>
-    <button class="tb" id="c-print" title="Print" data-say="Print"><span class="ico">🖨️</span><span class="lbl">Print</span></button>
+    <button class="tb hold" id="c-clear" title="Clear"><span class="hold-ring" aria-hidden="true"></span><span class="ico">🗑️</span><span class="lbl">Clear</span></button>
+    <button class="tb" id="c-print" title="Print"><span class="ico">🖨️</span><span class="lbl">Print</span></button>
     <button class="tb big-only" id="c-save" title="Save"><span class="ico">💾</span><span class="lbl">Save</span></button>
   </div>
 
@@ -116,14 +133,14 @@
   <div class="tools" id="tools">
     <div class="tool-row">
       <div class="seg mode-seg" role="radiogroup" aria-label="Fill or draw">
-        <button data-mode="fill" role="radio" title="Fill" data-say="Fill"><span class="ico">🪣</span><span class="lbl">Fill</span></button>
-        <button data-mode="draw" role="radio" title="Draw" data-say="Draw"><span class="ico">✍️</span><span class="lbl">Draw</span></button>
+        <button data-mode="fill" role="radio" title="Fill"><span class="ico">🪣</span><span class="lbl">Fill</span></button>
+        <button data-mode="draw" role="radio" title="Draw"><span class="ico">✍️</span><span class="lbl">Draw</span></button>
       </div>
       <div class="seg tool-seg" role="radiogroup" aria-label="Tool">
-        <button data-tool="marker" role="radio" title="Marker" data-say="Crayon"><span class="ico">🖍️</span><span class="lbl">Marker</span></button>
+        <button data-tool="marker" role="radio" title="Marker"><span class="ico">🖍️</span><span class="lbl">Marker</span></button>
         <button data-tool="paint" role="radio" class="big-only" title="Paint"><span class="ico">🖌️</span><span class="lbl">Paint</span></button>
         <button data-tool="pencil" role="radio" class="big-only" title="Pencil"><span class="ico">✏️</span><span class="lbl">Pencil</span></button>
-        <button data-tool="eraser" role="radio" title="Eraser" data-say="Eraser"><span class="ico">🧽</span><span class="lbl">Eraser</span></button>
+        <button data-tool="eraser" role="radio" title="Eraser"><span class="ico">🧽</span><span class="lbl">Eraser</span></button>
       </div>
     </div>
     <div class="tool-row size-row big-only">

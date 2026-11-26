@@ -171,6 +171,8 @@ body.kid-little .big-only { display: none !important; }
 .btn-camera { background: linear-gradient(180deg, #ff7aa5, var(--pink)); }
 .btn-pick   { background: linear-gradient(180deg, #5cb8ff, var(--sky)); }
 .btn-resume { background: linear-gradient(180deg, #4fd08f, var(--grass)); }
+.btn-blank  { background: linear-gradient(180deg, #ffc23d, #f29a00); }
+body.blank-page #stay-lines { display: none; }
 .btn-print  { background: linear-gradient(180deg, #a483ff, var(--grape)); }
 .btn-go     { background: linear-gradient(180deg, #ffa733, var(--orange)); }
 .resume-thumb {
@@ -295,6 +297,27 @@ body.compare .pv-lines { opacity: .85; }
 .slider-end { font-size: 14px; font-weight: 800; color: var(--ink-soft); }
 .make-actions { display: flex; gap: 12px; }
 .make-actions .big-btn { flex: 1; padding: 10px 12px; font-size: 20px; }
+
+/* Auto / Trace choice + tracing tools (Big Kid make page) */
+.linemode-seg { background: #fff; box-shadow: 0 4px 0 var(--line); }
+.seg.linemode-seg button { flex-direction: row; gap: 6px; min-height: 50px; font-size: 17px; font-weight: 900; }
+.linemode-seg .ico { font-size: 22px; }
+.trace-ctl { display: none; }
+body.trace-mode .trace-ctl { display: block; }
+body.trace-mode #detail-ctl { display: none; }
+body.trace-mode #compare { visibility: hidden; }
+.trace-hint { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--ink-soft); line-height: 1.3; }
+.trace-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.trace-tools .chip { flex: 1 1 auto; justify-content: center; font-size: 14px; }
+.trace-tools .chip .ico { font-size: 18px; }
+.pv-trace { display: none; touch-action: none; cursor: crosshair; }
+body.trace-mode .pv-trace { display: block; }
+body.trace-mode .pv-photo { opacity: 1; }
+body.trace-mode.trace-fade .pv-photo { opacity: .45; }
+body.trace-mode .pv-lines { opacity: 0; }
+body.trace-mode.trace-see .pv-photo { opacity: 0; }
+body.trace-mode.trace-see .pv-lines { opacity: 1; }
+body.trace-mode.trace-see .pv-trace { opacity: .45; }
 
 /* sliders */
 input[type="range"] {

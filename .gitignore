@@ -1,4 +1,6 @@
 test-photos/
 dev-*.html
+dev-*.js
 dev-stubs.js
+NOTES-*.md
 .DS_Store

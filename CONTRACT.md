@@ -42,6 +42,14 @@ LineArt.makeArt(photoCanvas, detail) // → art = { W, H, label: Uint8Array(W*H)
   // (seeded RNG) so the same photo+detail always gives the same page.
   // Synchronous; target ≤ ~1.5 s at detail 3 on a phone.
 
+LineArt.traceArt(photoCanvas, strokes) // → art = { W, H, label }  (same shape as makeArt's result)
+  // "Trace my own lines": strokes = [{ p: [[x, y], …] }, …], x and y in 0..1 of the photo
+  // (left→right, top→bottom), in the order drawn. It smooths the hand wobble, joins every loose
+  // end to the nearest other line or the picture edge when it is close (6 % of the long side),
+  // and the page is the closed shapes that result — a line that closes nothing disappears, so a
+  // fill can never leak. Synchronous, fast (~70 ms), deterministic. [] gives one empty framed page.
+  // drawLines(art, thick) and regions(art) work on it exactly as on a makeArt result.
+
 LineArt.drawLines(art, thick)        // → HTMLCanvasElement (W×H)
   // thick: 1 thin, 2 medium, 3 extra-thick. Near-black lines, anti-aliased
   // (alpha), TRANSPARENT everywhere else, plus a frame around the edge.

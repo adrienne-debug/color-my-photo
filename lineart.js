@@ -923,6 +923,79 @@
     return art;
   }
 
+  // ───────────────────────── traceArt: a page from lines the user drew ─────────────────────────
+  // strokes: [{ p: [[x, y], …] }, …] with x, y in 0..1 of the photo. The hand wobble is smoothed,
+  // every loose end is joined to the nearest other line (or the picture edge) when it is close,
+  // and the page is whatever closed shapes result. A line that closes nothing simply disappears,
+  // so a fill can never leak. Returns the same { W, H, label } as makeArt.
+  var TRACE = { join: 0.06, edge: 0.035, wall: 3, crumb: 150 };
+  function traceArt(photoCanvas, strokes) {
+    var pw = photoCanvas.width, ph = photoCanvas.height, osc = OUT_LONG / Math.max(pw, ph);
+    var W = Math.max(1, Math.round(pw * osc)), H = Math.max(1, Math.round(ph * osc)), n = W * H, i;
+    var step = Math.max(3, W / 300), sm = [];
+    (strokes || []).forEach(function (s) {
+      if (!s || !s.p || !s.p.length) return;
+      var p = s.p.map(function (q) { return [Math.max(0, Math.min(1, +q[0])) * (W - 1), Math.max(0, Math.min(1, +q[1])) * (H - 1)]; });
+      var out = [p[0]];                                         // resample evenly…
+      for (var k = 1; k < p.length; k++) {
+        var a = out[out.length - 1], b = p[k], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        while (d >= step) { var t = step / d; a = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; out.push(a); d = Math.hypot(b[0] - a[0], b[1] - a[1]); }
+      }
+      out.push(p[p.length - 1]); p = out;
+      for (var pass = 0; pass < 3; pass++) {                    // …then smooth the wobble
+        var q2 = p.map(function (v) { return v.slice(); });
+        for (var j = 1; j < p.length - 1; j++) { q2[j][0] = (p[j - 1][0] + 2 * p[j][0] + p[j + 1][0]) / 4; q2[j][1] = (p[j - 1][1] + 2 * p[j][1] + p[j + 1][1]) / 4; }
+        p = q2;
+      }
+      sm.push(p);
+    });
+    var joins = [], R = TRACE.join * Math.max(W, H), E = TRACE.edge * Math.max(W, H);
+    sm.forEach(function (p, si) {
+      [0, p.length - 1].forEach(function (ei) {
+        var e = p[ei], best = null, bd = R;
+        sm.forEach(function (q, sj) {
+          for (var vi = 0; vi < q.length; vi++) {
+            if (sj === si && Math.abs(vi - ei) < Math.min(25, q.length * 0.5)) continue;
+            var dd = Math.hypot(q[vi][0] - e[0], q[vi][1] - e[1]);
+            if (dd < bd) { bd = dd; best = q[vi]; }
+          }
+        });
+        var de = Math.min(e[0], e[1], W - 1 - e[0], H - 1 - e[1]);
+        if (de < E && (!best || de < bd)) {
+          var tt = e.slice();
+          if (de === e[0]) tt[0] = 0; else if (de === e[1]) tt[1] = 0; else if (de === W - 1 - e[0]) tt[0] = W - 1; else tt[1] = H - 1;
+          joins.push([e, tt]);
+        } else if (best) joins.push([e, best]);
+      });
+    });
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d'); x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = TRACE.wall; x.strokeStyle = '#000';
+    sm.forEach(function (p) { x.beginPath(); p.forEach(function (v, k) { if (k) x.lineTo(v[0], v[1]); else x.moveTo(v[0], v[1]); }); if (p.length === 1) x.lineTo(p[0][0] + 0.1, p[0][1]); x.stroke(); });
+    joins.forEach(function (jn) { x.beginPath(); x.moveTo(jn[0][0], jn[0][1]); x.lineTo(jn[1][0], jn[1][1]); x.stroke(); });
+    var d4 = x.getImageData(0, 0, W, H).data, key = new Uint8Array(n);
+    for (i = 0; i < n; i++) key[i] = d4[i * 4 + 3] > 60 ? 1 : 0;       // 1 = under a drawn line
+    var comp = ccl(key, W, H), id = comp.id, map = new Int32Array(comp.count).fill(-1), nc = 0, firstKey = new Int8Array(comp.count).fill(-1);
+    for (i = 0; i < n; i++) if (firstKey[id[i]] < 0) firstKey[id[i]] = key[i];
+    for (var cc = 0; cc < comp.count; cc++) if (firstKey[cc] === 0 && comp.size[cc] >= TRACE.crumb) map[cc] = nc++;   // real shapes (slivers between two lines are not)
+    if (nc === 0) { nc = 1; for (i = 0; i < n; i++) id[i] = 0; }
+    else {
+      for (i = 0; i < n; i++) id[i] = map[id[i]];
+      // every line pixel joins the nearest shape, so each shape reaches the middle of its outline
+      var q = new Int32Array(n), qh = 0, qt = 0, pz, px, v;
+      for (i = 0; i < n; i++) if (id[i] >= 0) q[qt++] = i;
+      while (qh < qt) {
+        pz = q[qh++]; px = pz % W; v = id[pz];
+        if (px > 0 && id[pz - 1] < 0) { id[pz - 1] = v; q[qt++] = pz - 1; }
+        if (px < W - 1 && id[pz + 1] < 0) { id[pz + 1] = v; q[qt++] = pz + 1; }
+        if (pz >= W && id[pz - W] < 0) { id[pz - W] = v; q[qt++] = pz - W; }
+        if (pz < n - W && id[pz + W] < 0) { id[pz + W] = v; q[qt++] = pz + W; }
+      }
+    }
+    var art = { W: W, H: H, label: colourRegions(id, nc, W, H) };
+    Object.defineProperty(art, '_info', { value: { traced: true, strokes: sm.length, joins: joins.length, regions: nc }, enumerable: false });
+    return art;
+  }
+
   // ───────────────────────── distance transform ─────────────────────────
   // Squared Euclidean distance transform in place (Felzenszwalb & Huttenlocher).
   function edt1d(f, n, d, v, z) {
@@ -1022,5 +1095,5 @@
 
   function now() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
 
-  var LineArt = window.LineArt = { loadPhoto: loadPhoto, makeArt: makeArt, drawLines: drawLines, regions: regions };
+  var LineArt = window.LineArt = { loadPhoto: loadPhoto, makeArt: makeArt, traceArt: traceArt, drawLines: drawLines, regions: regions };
 })();
