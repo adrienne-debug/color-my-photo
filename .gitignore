@@ -1,0 +1,4 @@
+test-photos/
+dev-*.html
+dev-stubs.js
+.DS_Store

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffb703">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Color Me">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Color My Photo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+<style id="page-style">@page { size: portrait; margin: 0.4in; }</style>
+</head>
+<body class="kid-big" data-screen="home">
+
+<!-- ============ HOME ============ -->
+<section id="home" class="screen" aria-label="Home">
+  <header class="home-head">
+    <div class="logo" aria-hidden="true">🖍️</div>
+    <h1>Color My Photo</h1>
+  </header>
+
+  <div class="who" role="radiogroup" aria-label="Who is coloring?">
+    <button class="who-btn" id="who-big" role="radio" data-kid="big" data-say="Big Kid">
+      <span class="who-pic" aria-hidden="true">🧑‍🎨</span>
+      <span class="who-name">Big Kid</span>
+    </button>
+    <button class="who-btn" id="who-little" role="radio" data-kid="little" data-say="Little Kid">
+      <span class="who-pic" aria-hidden="true">🐣</span>
+      <span class="who-name">Little Kid</span>
+    </button>
+  </div>
+
+  <div class="home-actions">
+    <label class="big-btn btn-camera" for="file-camera" data-say="Take a photo">
+      <span class="ico" aria-hidden="true">📷</span><span class="lbl">Take a photo</span>
+    </label>
+    <label class="big-btn btn-pick" for="file-pick" data-say="Choose a photo">
+      <span class="ico" aria-hidden="true">🖼️</span><span class="lbl">Choose a photo</span>
+    </label>
+    <button class="big-btn btn-resume" id="resume" hidden data-say="Keep coloring">
+      <img class="resume-thumb" id="resume-thumb" alt="">
+      <span class="ico" aria-hidden="true">✏️</span><span class="lbl">Keep coloring my last picture</span>
+    </button>
+  </div>
+  <input type="file" id="file-camera" accept="image/*" capture="environment" hidden>
+  <input type="file" id="file-pick" accept="image/*" hidden>
+</section>
+
+<!-- ============ MAKE PAGE (Big Kid) ============ -->
+<section id="make" class="screen" aria-label="Make your page">
+  <div class="topbar">
+    <button class="tb" id="make-back" title="Back"><span class="ico">⬅️</span><span class="lbl">Back</span></button>
+    <h2 class="tb-title">Make your page</h2>
+    <button class="tb toggle" id="compare" aria-pressed="false" title="Compare with photo"><span class="ico">👀</span><span class="lbl">Photo</span></button>
+  </div>
+
+  <div class="make-body">
+    <div class="preview-wrap" id="preview-wrap">
+      <div class="preview" id="preview">
+        <canvas id="preview-photo" class="pv-photo"></canvas>
+        <canvas id="preview-lines" class="pv-lines"></canvas>
+      </div>
+      <div class="drawing-overlay" id="preview-busy" hidden>
+        <div class="spinner-crayon" aria-hidden="true">🖍️</div>
+        <div>Drawing lines…</div>
+      </div>
+    </div>
+
+    <div class="make-controls">
+      <div class="ctl">
+        <div class="ctl-head"><span>Detail</span><output id="detail-out">Medium</output></div>
+        <div class="slider-row">
+          <span class="slider-end">Simple</span>
+          <input type="range" id="detail" min="1" max="5" step="1" value="3" aria-label="Detail">
+          <span class="slider-end">Lots</span>
+        </div>
+      </div>
+      <div class="ctl">
+        <div class="ctl-head"><span>Lines</span></div>
+        <div class="seg" id="thick-seg" role="radiogroup" aria-label="Line thickness">
+          <button data-thick="1" role="radio"><span class="line-sample s1"></span>Thin</button>
+          <button data-thick="2" role="radio"><span class="line-sample s2"></span>Medium</button>
+          <button data-thick="3" role="radio"><span class="line-sample s3"></span>Thick</button>
+        </div>
+      </div>
+      <div class="make-actions">
+        <button class="big-btn btn-print" id="make-print"><span class="ico">🖨️</span><span class="lbl">Print it</span></button>
+        <button class="big-btn btn-go" id="make-color"><span class="ico">🖍️</span><span class="lbl">Color it here!</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COLOR ============ -->
+<section id="color" class="screen" aria-label="Color">
+  <div class="topbar color-top">
+    <button class="tb" id="c-home" title="Home" data-say="Home"><span class="ico">🏠</span><span class="lbl">Home</span></button>
+    <button class="tb" id="c-undo" title="Undo" data-say="Undo"><span class="ico">↩️</span><span class="lbl">Undo</span></button>
+    <button class="tb big-only" id="c-redo" title="Redo"><span class="ico">↪️</span><span class="lbl">Redo</span></button>
+    <button class="tb big-only" id="c-fit" title="Fit to screen"><span class="ico">🔍</span><span class="lbl">Fit</span></button>
+    <button class="tb hold" id="c-clear" title="Clear" data-say="Hold to clear"><span class="hold-ring" aria-hidden="true"></span><span class="ico">🗑️</span><span class="lbl">Clear</span></button>
+    <button class="tb" id="c-print" title="Print" data-say="Print"><span class="ico">🖨️</span><span class="lbl">Print</span></button>
+    <button class="tb big-only" id="c-save" title="Save"><span class="ico">💾</span><span class="lbl">Save</span></button>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage"></div>
+    <div class="sparkles" id="sparkles" aria-hidden="true"></div>
+  </div>
+
+  <div class="tools" id="tools">
+    <div class="tool-row">
+      <div class="seg mode-seg" role="radiogroup" aria-label="Fill or draw">
+        <button data-mode="fill" role="radio" title="Fill" data-say="Fill"><span class="ico">🪣</span><span class="lbl">Fill</span></button>
+        <button data-mode="draw" role="radio" title="Draw" data-say="Draw"><span class="ico">✍️</span><span class="lbl">Draw</span></button>
+      </div>
+      <div class="seg tool-seg" role="radiogroup" aria-label="Tool">
+        <button data-tool="marker" role="radio" title="Marker" data-say="Crayon"><span class="ico">🖍️</span><span class="lbl">Marker</span></button>
+        <button data-tool="paint" role="radio" class="big-only" title="Paint"><span class="ico">🖌️</span><span class="lbl">Paint</span></button>
+        <button data-tool="pencil" role="radio" class="big-only" title="Pencil"><span class="ico">✏️</span><span class="lbl">Pencil</span></button>
+        <button data-tool="eraser" role="radio" title="Eraser" data-say="Eraser"><span class="ico">🧽</span><span class="lbl">Eraser</span></button>
+      </div>
+    </div>
+    <div class="tool-row size-row big-only">
+      <span class="size-dot-box"><span class="size-dot" id="size-dot"></span></span>
+      <input type="range" id="size" min="1" max="100" value="30" aria-label="Brush size">
+      <button class="chip toggle" id="stay-lines" aria-pressed="false" title="Stay in the lines"><span class="ico">🎯</span><span class="lbl">Stay in lines</span></button>
+    </div>
+    <div class="palette" id="palette" role="radiogroup" aria-label="Colors"></div>
+  </div>
+</section>
+
+<!-- ============ OVERLAYS ============ -->
+<div class="busy" id="busy" hidden>
+  <div class="busy-card">
+    <div class="busy-anim" aria-hidden="true"><span>🖍️</span><span>✨</span><span>🎨</span></div>
+    <div class="busy-text" id="busy-text">Drawing lines…</div>
+  </div>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h3 id="modal-title"></h3>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- Only this is shown when printing -->
+<div id="print-area"><img id="print-img" alt=""></div>
+
+<script src="lineart.js"></script>
+<script src="coloring.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
